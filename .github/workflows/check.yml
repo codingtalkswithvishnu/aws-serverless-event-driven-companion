@@ -18,4 +18,4 @@ jobs:
       - run: uv run --frozen pytest
       - run: uv run --frozen python tools/local_demo.py
       - run: uv run --frozen python infra/app.py
-      - run: uv run --frozen cfn-lint infra/cloudformation.json
+      - run: uv run --frozen cfn-lint infra/cloudformation.json infra/api.yaml infra/review-workflow.yaml infra/enhanced-bus.yaml

@@ -106,9 +106,19 @@ required contracts and evidence are explained in the book and learning notes.
 
 ## Repository and validation status
 
-This is a local Git repository. No hosted remote or public download URL was
-supplied, and no push or hosted CI run is claimed. Suggested future repository
-name: `aws-serverless-event-driven-companion`.
+The GitHub companion is
+[codingtalkswithvishnu/aws-serverless-event-driven-companion](https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion).
+It is private; clone access requires an authorized GitHub account.
+
+```bash
+git clone https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion.git
+cd aws-serverless-event-driven-companion
+```
+
+The `local-checks` GitHub Actions workflow runs the locked tests, the six-arrival
+demo, CDK synthesis, and linting of all four CloudFormation templates on Ubuntu.
+Check the workflow result for the exact commit you use. Live AWS deployment and
+live model inference remain separate optional checks.
 
 Read [VALIDATION.md](VALIDATION.md) for executed checks and limits. The runtime ZIP
 is built into ignored `artifacts/`; publication files and private research belong

@@ -1,7 +1,9 @@
 # Companion validation
 
-Checked 3 December 2026. This record describes local evidence; no AWS deployment,
-live model call, hosted repository push or hosted CI run is claimed.
+Local application checks were completed 3 December 2026. The GitHub companion was
+prepared for upload on 4 December 2026. No AWS deployment or live model call is
+claimed. Hosted CI results are available in the repository's Actions tab for the
+exact commit; local results below remain distinct from that hosted evidence.
 
 ## Executed
 
@@ -53,6 +55,8 @@ and can have separate charges. No organization trail is silently created here.
 The intended Git root is this directory. Tracked examples include application,
 fixtures, tests, CDK/CloudFormation, learning notes, operating queries and prepared
 CI. They exclude the manuscript, cover, private research, virtual environments,
-credentials, build packages and publication files. No remote was supplied; no public
-URL is invented. The final local commit is recorded in the book's handoff evidence
-outside the companion, avoiding a self-referential commit identifier in this file.
+credentials, build packages and publication files. The private remote is
+https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion.
+The uploaded commit and actual CI outcome are recorded in the book's handoff
+evidence outside the companion, avoiding a self-referential commit identifier in
+this file.

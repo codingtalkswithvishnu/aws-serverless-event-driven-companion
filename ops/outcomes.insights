@@ -1,0 +1,2 @@
+filter ispresent(stage) and ispresent(outcome)
+| stats count(*) as attempts by stage, outcome, bin(5m)

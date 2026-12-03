@@ -1,0 +1,18 @@
+[project]
+name = "careflow-serverless-companion"
+version = "1.0.0"
+description = "Synthetic healthcare examples for Serverless and Event-Driven Programming on AWS"
+requires-python = ">=3.13,<3.14"
+dependencies = ["boto3>=1.40,<2"]
+
+[project.optional-dependencies]
+infra = ["aws-cdk-lib>=2.220,<3", "constructs>=10,<11"]
+durable = ["aws-durable-execution-sdk-python>=3,<4"]
+dev = ["pytest>=8,<10", "cfn-lint>=1,<2", "aws-durable-execution-sdk-python-testing>=1.5,<2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,9 @@
+{
+  "tenantId": "T01",
+  "referralId": "R1002",
+  "revision": 1,
+  "patientToken": "P002",
+  "service": "cardiology",
+  "receivedAt": "2026-01-05T10:00:00Z",
+  "documentText": "Synthetic referral. Administrative review requested. No real patient data."
+}

@@ -1,0 +1,23 @@
+{
+  "version": "0",
+  "id": "11111111-1111-4111-8111-111111111111",
+  "detail-type": "Object Created",
+  "source": "aws.s3",
+  "account": "111122223333",
+  "time": "2026-01-05T10:00:00Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:s3:::synthetic-intake"
+  ],
+  "detail": {
+    "bucket": {
+      "name": "synthetic-intake"
+    },
+    "object": {
+      "key": "incoming/01-first.json",
+      "version-id": "sample-version-1",
+      "size": 300,
+      "sequencer": "0069ABCDEF"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "tenantId": "T01",
+  "referralId": "R1001",
+  "revision": 2,
+  "patientToken": "P001",
+  "service": "dermatology",
+  "receivedAt": "2026-01-05T10:00:00Z",
+  "documentText": "Synthetic referral. Administrative review requested. No real patient data."
+}

@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: CareFlow sandbox API
+  version: 1.0.0
+  description: Contract for one trusted sandbox tenant. Infrastructure is defined in api.yaml.
+security:
+  - awsSigV4: []
+paths:
+  /uploads:
+    post:
+      operationId: createUploadCapability
+      description: Returns a capability to upload JSON, without asserting referral acceptance.
+      responses:
+        '200':
+          description: Temporary upload capability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadUrl, objectKey, expiresInSeconds]
+                properties:
+                  uploadUrl: {type: string}
+                  objectKey: {type: string}
+                  expiresInSeconds: {type: integer}
+        '403': {description: Caller has no invoke permission}
+  /referrals/{referralId}:
+    get:
+      operationId: getReferralStatus
+      parameters:
+        - in: path
+          name: referralId
+          required: true
+          schema: {type: string, pattern: '^[A-Z][A-Z0-9]{1,31}$'}
+      responses:
+        '200':
+          description: Current accepted sandbox state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [referralId, revision, service, status]
+                properties:
+                  referralId: {type: string}
+                  revision: {type: integer, minimum: 1}
+                  service: {type: string}
+                  status: {type: string}
+        '400': {description: Invalid identifier}
+        '403': {description: Caller has no invoke permission}
+        '404': {description: No current state available to the configured tenant}
+components:
+  securitySchemes:
+    awsSigV4:
+      type: apiKey
+      name: Authorization
+      in: header
+      description: AWS Signature Version 4; this describes signing rather than a static API key.

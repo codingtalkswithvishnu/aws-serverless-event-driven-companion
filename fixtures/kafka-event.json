@@ -1,0 +1,18 @@
+{
+  "eventSource": "aws:kafka",
+  "eventSourceArn": "arn:aws:kafka:us-east-1:111122223333:cluster/synthetic/example",
+  "records": {
+    "careflow-0": [
+      {
+        "topic": "careflow",
+        "partition": 0,
+        "offset": 42,
+        "timestamp": 1767607200000,
+        "timestampType": "CREATE_TIME",
+        "key": "VDAxI1IxMDAx",
+        "value": "eyJldmVudElkIjogInN5bnRoZXRpYy1ldmVudC0xIiwgInRlbmFudElkIjogIlQwMSIsICJyZWZlcnJhbElkIjogIlIxMDAxIiwgInJldmlzaW9uIjogMSwgInNlcnZpY2UiOiAicGh5c2lvdGhlcmFweSJ9",
+        "headers": []
+      }
+    ]
+  }
+}

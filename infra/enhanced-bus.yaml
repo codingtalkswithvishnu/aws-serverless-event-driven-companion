@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Optional enhanced Custom event bus and one isolated queue subscriber
+Resources:
+  Bus:
+    Type: AWS::EventsV2::EventBus
+    Properties:
+      Name: !Sub '${AWS::StackName}-events'
+      StorageConfiguration:
+        RetentionPeriodInDays: 1
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 345600
+  FailureQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  InvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: events.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref 'AWS::AccountId'}
+      Policies:
+        - PolicyName: queue-delivery
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: [!GetAtt Queue.Arn, !GetAtt FailureQueue.Arn]
+  Subscriber:
+    Type: AWS::EventsV2::Subscriber
+    Properties:
+      Name: referral-projection
+      EventBusArn: !GetAtt Bus.EventBusArn
+      Type: UNORDERED
+      State: RUNNING
+      StartingPosition: LATEST
+      FilterConfiguration:
+        Filters:
+          - Scope: DATA
+            Pattern: '{"source":["careflow.intake"],"detail-type":["ReferralAccepted","ReferralUpdated"]}'
+      InvokeConfiguration:
+        TargetArn: !GetAtt Queue.Arn
+        RoleArn: !GetAtt InvokeRole.Arn
+      Transformer:
+        Type: JSONATA
+        JsonataConfiguration:
+          Expression: '{% {"eventId": $events.Data.detail.eventId, "referralId": $events.Data.detail.referralId, "revision": $events.Data.detail.revision} %}'
+      RetryPolicy:
+        MaxRetryAttempts: 10
+        MaxEventAgeInSeconds: 3600
+        RetryStrategy: ALL
+      OnFailureConfiguration:
+        Arn: !GetAtt FailureQueue.Arn
+Outputs:
+  BusArn: {Value: !GetAtt Bus.EventBusArn}
+  QueueUrl: {Value: !Ref Queue}
+  FailureQueueUrl: {Value: !Ref FailureQueue}

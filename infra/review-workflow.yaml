@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Optional authenticated-review callback teaching workflow
+Resources:
+  ReviewQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 172800
+      VisibilityTimeout: 300
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref 'AWS::AccountId'}
+              ArnLike:
+                aws:SourceArn: !Sub 'arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:*'
+      Policies:
+        - PolicyName: review-queue
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt ReviewQueue.Arn
+  Workflow:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: !GetAtt Role.Arn
+      StateMachineType: STANDARD
+      Definition:
+        StartAt: WaitForReview
+        TimeoutSeconds: 172800
+        States:
+          WaitForReview:
+            Type: Task
+            Resource: !Sub 'arn:${AWS::Partition}:states:::sqs:sendMessage.waitForTaskToken'
+            Parameters:
+              QueueUrl: !Ref ReviewQueue
+              MessageBody:
+                taskToken.$: '$$.Task.Token'
+                referralId.$: '$.referralId'
+                revision.$: '$.revision'
+            TimeoutSeconds: 86400
+            ResultPath: '$.review'
+            Catch:
+              - ErrorEquals: [States.Timeout]
+                Next: ReviewExpired
+                ResultPath: '$.error'
+            Next: Completed
+          Completed: {Type: Succeed}
+          ReviewExpired: {Type: Fail, Error: ReviewExpired}
+Outputs:
+  WorkflowArn: {Value: !Ref Workflow}
+  ReviewQueueUrl: {Value: !Ref ReviewQueue}

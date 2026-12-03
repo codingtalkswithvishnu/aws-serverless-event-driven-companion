@@ -1,0 +1,25 @@
+{
+  "Comment": "Optional Standard workflow; a separate authenticated reviewer returns the task token.",
+  "StartAt": "WaitForReview",
+  "TimeoutSeconds": 172800,
+  "States": {
+    "WaitForReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+      "Parameters": {
+        "QueueUrl": "${ReviewQueueUrl}",
+        "MessageBody": {
+          "taskToken.$": "$$.Task.Token",
+          "referralId.$": "$.referralId",
+          "revision.$": "$.revision"
+        }
+      },
+      "TimeoutSeconds": 86400,
+      "ResultPath": "$.review",
+      "Catch": [{"ErrorEquals": ["States.Timeout"], "Next": "ReviewExpired", "ResultPath": "$.error"}],
+      "Next": "Completed"
+    },
+    "Completed": {"Type": "Succeed"},
+    "ReviewExpired": {"Type": "Fail", "Error": "ReviewExpired", "Cause": "No authenticated review arrived before expiry"}
+  }
+}

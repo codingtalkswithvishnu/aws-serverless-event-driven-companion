@@ -1,0 +1,11 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "R1001",
+  "meta": {"versionId": "opaque-source-version"},
+  "status": "active",
+  "intent": "order",
+  "code": {"text": "physiotherapy"},
+  "subject": {"reference": "Patient/P001"},
+  "authoredOn": "2026-01-04T09:00:00Z",
+  "note": [{"text": "Synthetic administrative referral. Review requested. No real patient data."}]
+}

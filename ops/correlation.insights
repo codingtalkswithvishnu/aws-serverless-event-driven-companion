@@ -1,0 +1,4 @@
+fields @timestamp, stage, correlationId, eventId, outcome, messageId, requestId
+| filter ispresent(stage)
+| sort @timestamp asc
+| limit 200

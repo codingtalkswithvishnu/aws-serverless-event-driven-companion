@@ -1,0 +1,11 @@
+{
+  "currency": "USD",
+  "basis": "HYPOTHETICAL EXERCISE RATES ONLY. These are invented, are not AWS prices, and must not be used for purchasing or budget approval.",
+  "items": {
+    "function_compute": {"unit": "GB-second", "per": 1, "price": "0.00001"},
+    "function_requests": {"unit": "request", "per": 1000000, "price": "1"},
+    "input_object_writes": {"unit": "request", "per": 1000000, "price": "2"},
+    "input_object_reads": {"unit": "request", "per": 1000000, "price": "1"},
+    "transactional_write_units": {"unit": "write-request-unit", "per": 1000000, "price": "1"}
+  }
+}

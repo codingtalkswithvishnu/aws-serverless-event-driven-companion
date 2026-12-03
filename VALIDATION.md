@@ -55,7 +55,7 @@ and can have separate charges. No organization trail is silently created here.
 The intended Git root is this directory. Tracked examples include application,
 fixtures, tests, CDK/CloudFormation, learning notes, operating queries and prepared
 CI. They exclude the manuscript, cover, private research, virtual environments,
-credentials, build packages and publication files. The private remote is
+credentials, build packages and publication files. The public remote is
 https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion.
 The uploaded commit and actual CI outcome are recorded in the book's handoff
 evidence outside the companion, avoiding a self-referential commit identifier in

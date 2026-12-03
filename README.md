@@ -108,7 +108,7 @@ required contracts and evidence are explained in the book and learning notes.
 
 The GitHub companion is
 [codingtalkswithvishnu/aws-serverless-event-driven-companion](https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion).
-It is private; clone access requires an authorized GitHub account.
+It is public; readers can browse and clone it without a GitHub account.
 
 ```bash
 git clone https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion.git

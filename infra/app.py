@@ -74,7 +74,7 @@ class CareFlowStack(cdk.Stack):
         intake_role = role("IntakeRole",[
             allow(["logs:CreateLogStream","logs:PutLogEvents"],intake_log.attr_arn),
             allow(["s3:GetObjectVersion"],cdk.Fn.join("",[bucket.attr_arn,"/incoming/*"])),
-            allow(["dynamodb:GetItem","dynamodb:PutItem","dynamodb:ConditionCheckItem"],table.attr_arn),
+            allow(["dynamodb:GetItem","dynamodb:PutItem"],table.attr_arn),
             allow(["sqs:ReceiveMessage","sqs:DeleteMessage","sqs:GetQueueAttributes"],intake_q.attr_arn)])
         relay_role = role("RelayRole",[
             allow(["logs:CreateLogStream","logs:PutLogEvents"],relay_log.attr_arn),

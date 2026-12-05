@@ -67,4 +67,12 @@ class DynamoStore:
         try:
             self.client.transact_write_items(TransactItems=items)
         except self.client.exceptions.TransactionCanceledException as exc:
-            raise ConcurrentWrite("transaction must be re-evaluated") from exc
+            # Re-read state only for a confirmed conditional-write race. Capacity,
+            # validation and unknown cancellations belong to the delivery retry
+            # path, preserving their original exception for diagnosis.
+            codes = [reason.get("Code") for reason in exc.response.get("CancellationReasons", [])]
+            if "ConditionalCheckFailed" in codes and all(
+                code in {"None", "ConditionalCheckFailed"} for code in codes
+            ):
+                raise ConcurrentWrite("transaction condition changed; re-evaluate state") from exc
+            raise

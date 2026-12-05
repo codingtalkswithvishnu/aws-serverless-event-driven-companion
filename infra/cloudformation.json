@@ -334,8 +334,7 @@
                   "Effect": "Allow",
                   "Action": [
                     "dynamodb:GetItem",
-                    "dynamodb:PutItem",
-                    "dynamodb:ConditionCheckItem"
+                    "dynamodb:PutItem"
                   ],
                   "Resource": {
                     "Fn::GetAtt": [

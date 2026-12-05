@@ -1,7 +1,7 @@
 # Companion validation
 
-Local application checks were completed 3 December 2026. The GitHub companion was
-prepared for upload on 4 December 2026. No AWS deployment or live model call is
+Local application and correction checks were completed 6 December 2026. The GitHub
+companion was first published on 4 December 2026. No AWS deployment or live model call is
 claimed. Hosted CI results are available in the repository's Actions tab for the
 exact commit; local results below remain distinct from that hosted evidence.
 
@@ -12,11 +12,12 @@ uses Node.js 22.23.5, CDK 2.278.0 and cfn-lint 1.61.0. Boto3 is 1.44.18. The dur
 runtime SDK is 3.1.0 and its separate testing SDK is 1.5.0. These are checked
 baselines rather than a claim that every package is the latest release.
 
-`uv run --frozen pytest -q` passes 40 behavioral checks. They cover the six-arrival
+`uv run --frozen pytest -q` passes 54 behavioral checks. They cover the six-arrival
 story, exact redelivery, same-revision conflicts, tenant-scoped keys, atomic rollback
 when outbox insertion fails, strict JSON and revision validation, exact S3-version
 reads, partial-batch failures, pointer authorization, per-entry publication failure,
-stable business event IDs, DynamoDB transaction construction, bounded FHIR mapping,
+stable business event IDs, DynamoDB transaction construction and cancellation classification, recovery after a
+failed object read, durable rejection of readable invalid JSON, bounded FHIR mapping,
 AI-output validation, denied agent tools and tenant arguments, API tenant scope,
 ingress-time neutrality, privacy-preserving correlation, an actual local durable
 STEP/WAIT run, cost arithmetic, missing rates and incompatible units.
@@ -31,6 +32,11 @@ integration behavior.
 `api.yaml`, `review-workflow.yaml` and `enhanced-bus.yaml` pass cfn-lint with no
 reported findings. The dashboard and saved query are in the synthesized baseline.
 Runtime packaging succeeds from locked base dependencies and records a content hash.
+The intake role grants only GetItem/PutItem for its current database operations; a
+conditional Put does not need a separate ConditionCheckItem grant. Conditional
+transaction races alone trigger immediate state re-evaluation. Throttling, other
+operational failures and absent/mixed cancellation reasons preserve the SDK error
+for later delivery recovery. Tests use SDK-stubbed responses rather than AWS calls.
 The optional AI code imports, but it was not invoked against a model. All Python
 source parses, JSON fixtures parse, and supplied YAML definitions load in their
 appropriate configuration/template contexts.

@@ -122,4 +122,4 @@ live model inference remain separate optional checks.
 
 Read [VALIDATION.md](VALIDATION.md) for executed checks and limits. The runtime ZIP
 is built into ignored `artifacts/`; publication files and private research belong
-outside this repository. The book and code are supplied together as local files.
+outside this repository. The book is distributed separately; this repository is its public code companion.

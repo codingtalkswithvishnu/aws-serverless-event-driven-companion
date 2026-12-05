@@ -85,10 +85,10 @@ class CareFlowStack(cdk.Stack):
         code = lam.CfnFunction.CodeProperty(s3_bucket=code_bucket.value_as_string, s3_key=code_key.value_as_string)
         intake = lam.CfnFunction(self,"IntakeFunction",function_name=cdk.Fn.sub("${AWS::StackName}-intake"),
             code=code,role=intake_role.attr_arn,runtime="python3.13",handler="careflow.handlers.intake",timeout=30,memory_size=256,
-            reserved_concurrent_executions=5,environment=lam.CfnFunction.EnvironmentProperty(variables={"TABLE_NAME":table.ref,"INTAKE_BUCKET":bucket.ref}))
+            reserved_concurrent_executions=5,environment=lam.CfnFunction.EnvironmentProperty(variables={"TABLE_NAME":table.ref,"INTAKE_BUCKET":bucket.ref,"METRIC_STACK":cdk.Fn.ref("AWS::StackName")}))
         relay = lam.CfnFunction(self,"RelayFunction",function_name=cdk.Fn.sub("${AWS::StackName}-relay"),
             code=code,role=relay_role.attr_arn,runtime="python3.13",handler="careflow.handlers.relay",timeout=30,memory_size=256,
-            environment=lam.CfnFunction.EnvironmentProperty(variables={"BUS_NAME":bus.ref}))
+            environment=lam.CfnFunction.EnvironmentProperty(variables={"BUS_NAME":bus.ref,"METRIC_STACK":cdk.Fn.ref("AWS::StackName")}))
         intake.add_resource_dependency(intake_log); relay.add_resource_dependency(relay_log)
         lam.CfnEventSourceMapping(self,"IntakeMapping",function_name=intake.ref,event_source_arn=intake_q.attr_arn,
             batch_size=5,function_response_types=["ReportBatchItemFailures"],scaling_config=lam.CfnEventSourceMapping.ScalingConfigProperty(maximum_concurrency=5))
@@ -147,7 +147,7 @@ class CareFlowStack(cdk.Stack):
         logs.CfnQueryDefinition(self,"OutcomeQuery",name=cdk.Fn.sub("${AWS::StackName}/outcomes"),
             log_group_names=[intake_log.ref,relay_log.ref],query_string=
             "fields @timestamp, stage, correlationId, eventId, outcome, messageId, requestId\n| filter ispresent(stage)\n| sort @timestamp asc\n| limit 200")
-        for name, value in {"BucketName":bucket.ref,"TableName":table.ref,"BusName":bus.ref,"IntakeQueueUrl":intake_q.ref,
+        for name, value in {"ReferralTopicArn":topic.ref,"BucketName":bucket.ref,"TableName":table.ref,"BusName":bus.ref,"IntakeQueueUrl":intake_q.ref,
                             "IntakeDLQUrl":intake_dlq.ref,"DeliveryDLQUrl":delivery_dlq.ref,"RelayFailureQueueUrl":relay_dlq.ref,"SubscriptionDLQUrl":subscription_dlq.ref,
                             "NotificationQueueUrl":notify_q.ref,"AuditQueueUrl":audit_q.ref}.items():
             cdk.CfnOutput(self,name,value=value)

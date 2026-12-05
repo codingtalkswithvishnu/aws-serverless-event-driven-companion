@@ -1,0 +1,129 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Optional record outcome and observed object-to-decision alarms",
+  "Parameters": {
+    "BaselineStackName": {
+      "Type": "String"
+    },
+    "AlarmTopicArn": {
+      "Type": "String",
+      "Default": ""
+    },
+    "LatencyMilliseconds": {
+      "Type": "Number",
+      "Default": 30000,
+      "MinValue": 1
+    }
+  },
+  "Conditions": {
+    "HasTopic": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AlarmTopicArn"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "RecordDashboard": {
+      "Type": "AWS::CloudWatch::Dashboard",
+      "Properties": {
+        "DashboardBody": {
+          "Fn::Sub": "{\"widgets\": [{\"type\": \"metric\", \"x\": 0, \"y\": 0, \"width\": 12, \"height\": 6, \"properties\": {\"title\": \"Intake record outcomes\", \"region\": \"${AWS::Region}\", \"period\": 60, \"stat\": \"Sum\", \"metrics\": [[\"CareFlow/Work\", \"Attempts\", \"Stack\", \"${BaselineStackName}\", \"Stage\", \"intake\"], [\"CareFlow/Work\", \"CompletedRecords\", \"Stack\", \"${BaselineStackName}\", \"Stage\", \"intake\"], [\"CareFlow/Work\", \"RetryRecords\", \"Stack\", \"${BaselineStackName}\", \"Stage\", \"intake\"], [\"CareFlow/Work\", \"BusinessRejections\", \"Stack\", \"${BaselineStackName}\", \"Stage\", \"intake\"]]}}, {\"type\": \"metric\", \"x\": 12, \"y\": 0, \"width\": 12, \"height\": 6, \"properties\": {\"title\": \"Observed object-to-decision p95 (not completeness)\", \"region\": \"${AWS::Region}\", \"period\": 60, \"stat\": \"p95\", \"metrics\": [[\"CareFlow/Work\", \"ObjectToDecisionMilliseconds\", \"Stack\", \"${BaselineStackName}\", \"Stage\", \"intake\"]]}}]}"
+        }
+      }
+    },
+    "RecordRetryAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "CareFlow/Work",
+        "Dimensions": [
+          {
+            "Name": "Stack",
+            "Value": {
+              "Ref": "BaselineStackName"
+            }
+          },
+          {
+            "Name": "Stage",
+            "Value": "intake"
+          }
+        ],
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "HasTopic",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            []
+          ]
+        },
+        "MetricName": "RetryRecords",
+        "Statistic": "Sum",
+        "Threshold": 0
+      }
+    },
+    "ObservedLatencyAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "CareFlow/Work",
+        "Dimensions": [
+          {
+            "Name": "Stack",
+            "Value": {
+              "Ref": "BaselineStackName"
+            }
+          },
+          {
+            "Name": "Stage",
+            "Value": "intake"
+          }
+        ],
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "HasTopic",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            []
+          ]
+        },
+        "MetricName": "ObjectToDecisionMilliseconds",
+        "ExtendedStatistic": "p95",
+        "Threshold": {
+          "Ref": "LatencyMilliseconds"
+        },
+        "EvaluateLowSampleCountPercentile": "ignore"
+      }
+    }
+  },
+  "Outputs": {
+    "RetryAlarmName": {
+      "Value": {
+        "Ref": "RecordRetryAlarm"
+      }
+    },
+    "LatencyAlarmName": {
+      "Value": {
+        "Ref": "ObservedLatencyAlarm"
+      }
+    }
+  }
+}

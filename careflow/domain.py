@@ -4,14 +4,22 @@ from datetime import datetime
 import hashlib
 import json
 import re
+from decimal import Decimal
 
 
 class ContractError(ValueError):
     pass
 
 
+def json_integer(value):
+    """Encode the contract's DynamoDB integral values without truncating fractions."""
+    if isinstance(value, Decimal) and value.is_finite() and value == value.to_integral_value():
+        return int(value)
+    raise TypeError("unsupported JSON value")
+
+
 def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=json_integer)
 
 
 def digest(value):

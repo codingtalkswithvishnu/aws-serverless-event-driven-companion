@@ -12,7 +12,7 @@ uses Node.js 22.23.5, CDK 2.278.0 and cfn-lint 1.61.0. Boto3 is 1.44.18. The dur
 runtime SDK is 3.1.0 and its separate testing SDK is 1.5.0. These are checked
 baselines rather than a claim that every package is the latest release.
 
-`uv run --frozen pytest -q` passes 54 behavioral checks. They cover the six-arrival
+`uv run --frozen pytest -q` passes 111 behavioral checks. They cover the six-arrival
 story, exact redelivery, same-revision conflicts, tenant-scoped keys, atomic rollback
 when outbox insertion fails, strict JSON and revision validation, exact S3-version
 reads, partial-batch failures, pointer authorization, per-entry publication failure,
@@ -66,3 +66,21 @@ https://github.com/codingtalkswithvishnu/aws-serverless-event-driven-companion.
 The uploaded commit and actual CI outcome are recorded in the book's handoff
 evidence outside the companion, avoiding a self-referential commit identifier in
 this file.
+
+
+## Expanded engineering exercises
+
+The 6 December engineering revision adds staged inspectors, an actual annotated
+trace, atomic task/inbox handling, a machine-readable contract and compatibility
+fixtures, guarded failure preparation, saved-plan replay with per-event results,
+explicit time budgets, EMF record metrics, independent operation status, lifecycle
+controls and caller binding. Tests cover lost acknowledgement, cancellation races,
+retired identities, spoofed scope and actual boto3 Decimal conversion on reads.
+The optional record dashboard/alarms and all generated extension templates are
+linted. The runtime ZIP targets x86_64 Linux wheels and includes its JSON schema.
+
+Cloud failure scripts were guard-tested locally, without executing fault injection,
+IAM mutations, message publication or AWS deployment. Local operation/consumer
+runs use real SQLite transactions with controlled service boundaries. Alarm
+notification, deployed throughput, real signed gateway calls and operational
+reconciliation still require the separately documented cloud evidence.

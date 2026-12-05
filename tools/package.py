@@ -7,7 +7,7 @@ stage=dest/"package"
 if stage.exists(): shutil.rmtree(stage)
 stage.mkdir()
 subprocess.run(["uv","export","--frozen","--no-dev","--no-emit-project","--output-file",str(dest/"requirements.txt")],cwd=root,check=True)
-subprocess.run(["uv","pip","install","--python",sys.executable,"--target",str(stage),"--requirements",str(dest/"requirements.txt")],check=True)
+subprocess.run(["uv","pip","install","--python",sys.executable,"--target",str(stage),"--python-platform","x86_64-manylinux2014","--only-binary",":all:","--requirements",str(dest/"requirements.txt")],check=True)
 shutil.copytree(root/"careflow",stage/"careflow",ignore=shutil.ignore_patterns("__pycache__"))
 out=dest/"careflow.zip"
 with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as archive:

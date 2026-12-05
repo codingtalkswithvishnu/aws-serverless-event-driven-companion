@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CareFlow intake business event version 1",
+  "type": "object",
+  "required": ["source", "detail-type", "detail"],
+  "properties": {
+    "source": {"const": "careflow.intake"},
+    "detail-type": {"enum": ["ReferralAccepted", "ReferralUpdated", "ReferralRejected", "ReferralConflict"]},
+    "detail": {
+      "type": "object",
+      "required": ["schemaVersion", "eventId", "correlationId", "outcome", "object"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "eventId": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "correlationId": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "outcome": {"enum": ["ACCEPTED", "UPDATED", "REJECTED", "CONFLICT"]},
+        "tenantId": {"type": "string", "pattern": "^[A-Z][A-Z0-9]{1,31}$"},
+        "referralId": {"type": "string", "pattern": "^[A-Z][A-Z0-9]{1,31}$"},
+        "revision": {"type": "integer", "minimum": 1},
+        "service": {"enum": ["physiotherapy", "cardiology", "dermatology"]},
+        "reason": {"type": "string", "minLength": 1},
+        "object": {
+          "type": "object",
+          "required": ["bucket", "key", "versionId"],
+          "properties": {
+            "bucket": {"type": "string", "minLength": 1},
+            "key": {"type": "string", "pattern": "^incoming/"},
+            "versionId": {"type": "string", "minLength": 1, "not": {"const": "null"}}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"detail-type": {"const": "ReferralAccepted"}}}, "then": {"properties": {"detail": {"required": ["tenantId", "referralId", "revision", "service"], "properties": {"outcome": {"const": "ACCEPTED"}}}}}},
+    {"if": {"properties": {"detail-type": {"const": "ReferralUpdated"}}}, "then": {"properties": {"detail": {"required": ["tenantId", "referralId", "revision", "service"], "properties": {"outcome": {"const": "UPDATED"}}}}}},
+    {"if": {"properties": {"detail-type": {"const": "ReferralRejected"}}}, "then": {"properties": {"detail": {"required": ["reason"], "properties": {"outcome": {"const": "REJECTED"}}}}}},
+    {"if": {"properties": {"detail-type": {"const": "ReferralConflict"}}}, "then": {"properties": {"detail": {"required": ["reason"], "properties": {"outcome": {"const": "CONFLICT"}}}}}}
+  ],
+  "additionalProperties": true
+}

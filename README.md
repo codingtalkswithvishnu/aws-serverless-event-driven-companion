@@ -116,10 +116,32 @@ cd aws-serverless-event-driven-companion
 ```
 
 The `local-checks` GitHub Actions workflow runs the locked tests, the six-arrival
-demo, CDK synthesis, and linting of all four CloudFormation templates on Ubuntu.
+demo, CDK synthesis, and linting of all supplied CloudFormation templates on Ubuntu.
 Check the workflow result for the exact commit you use. Live AWS deployment and
 live model inference remain separate optional checks.
 
 Read [VALIDATION.md](VALIDATION.md) for executed checks and limits. The runtime ZIP
 is built into ignored `artifacts/`; publication files and private research belong
 outside this repository. The book is distributed separately; this repository is its public code companion.
+
+## Smaller runnable checkpoints
+
+Start with `learning/08-checkpoints/README.md` for five independent local runs and optional isolated queue and storage inspector stacks. They lead into the unchanged full reference; inspection and validation are not durable referral acceptance.
+
+
+## Follow the expanded learning route
+
+Use [the reading milestones](learning/13-reading-path/README.md) for the essential
+route and explained prediction exercises. The annotated trace, versioned contract
+and fixtures are in learning/08-checkpoints. A runnable optional task consumer is
+in learning/09-task-consumer. Guarded failure preparation and reviewed selective
+replay are in learning/10-failure-labs. Independent validation-job status and
+lifecycle controls are in learning/11-operation-status; exact IAM caller binding
+is in learning/12-authorization. These extensions do not implement clinical work,
+remote messaging, a coordinator portal or a production identity directory.
+
+`infra/extensions.py` generates optional task, record dashboard/alarm, operation
+and caller-binding templates. Select one operation API variant per independent
+exercise. `tools/package.py` builds the x86_64 Linux runtime, including its schema
+and native dependency, even when invoked on macOS. Rebuild before cloud exercises;
+the native wheel is not runnable on macOS merely because its ZIP was built there.

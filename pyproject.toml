@@ -3,7 +3,10 @@ name = "careflow-serverless-companion"
 version = "1.0.0"
 description = "Synthetic healthcare examples for Serverless and Event-Driven Programming on AWS"
 requires-python = ">=3.13,<3.14"
-dependencies = ["boto3>=1.40,<2"]
+dependencies = [
+    "boto3>=1.40,<2",
+    "jsonschema>=4.23,<5",
+]
 
 [project.optional-dependencies]
 infra = ["aws-cdk-lib>=2.220,<3", "constructs>=10,<11"]

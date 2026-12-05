@@ -16,6 +16,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --extra dev --extra infra --extra durable
       - run: uv run --frozen pytest
+      - run: uv run --frozen python tools/check_contracts.py
       - run: uv run --frozen python tools/local_demo.py
+      - run: uv run --frozen python tools/package.py
+      - run: uv run --frozen python tools/verify_package.py
       - run: uv run --frozen python infra/app.py
-      - run: uv run --frozen cfn-lint infra/cloudformation.json infra/api.yaml infra/review-workflow.yaml infra/enhanced-bus.yaml
+      - run: uv run --frozen python infra/checkpoints.py
+      - run: uv run --frozen python infra/extensions.py
+      - run: uv run --frozen cfn-lint infra/cloudformation.json infra/api.yaml infra/review-workflow.yaml infra/enhanced-bus.yaml infra/checkpoint-queue.json infra/checkpoint-storage.json infra/task-consumer.json infra/observability.json infra/operations.json infra/authorized-operations.json

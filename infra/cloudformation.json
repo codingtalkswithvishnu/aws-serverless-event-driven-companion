@@ -467,6 +467,9 @@
             },
             "INTAKE_BUCKET": {
               "Ref": "IntakeBucket"
+            },
+            "METRIC_STACK": {
+              "Ref": "AWS::StackName"
             }
           }
         },
@@ -504,6 +507,9 @@
           "Variables": {
             "BUS_NAME": {
               "Ref": "DomainBus"
+            },
+            "METRIC_STACK": {
+              "Ref": "AWS::StackName"
             }
           }
         },
@@ -1120,6 +1126,11 @@
     }
   },
   "Outputs": {
+    "ReferralTopicArn": {
+      "Value": {
+        "Ref": "ReferralTopic"
+      }
+    },
     "BucketName": {
       "Value": {
         "Ref": "IntakeBucket"

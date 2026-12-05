@@ -1,9 +1,10 @@
 """Optional API Gateway HTTP API payload v2 handlers for one trusted sandbox tenant."""
 import json,os,re,uuid
+from .domain import json_integer
 
 
 def response(status,body,headers=None):
-    return {"statusCode":status,"headers":{"content-type":"application/json","cache-control":"no-store",**(headers or {})},"body":json.dumps(body)}
+    return {"statusCode":status,"headers":{"content-type":"application/json","cache-control":"no-store",**(headers or {})},"body":json.dumps(body, default=json_integer)}
 
 
 def handle(event,s3,store,bucket,tenant):

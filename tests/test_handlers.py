@@ -78,9 +78,12 @@ def test_pointer_boundary(pointer):
     with pytest.raises(ContractError):parse_pointer(json.dumps(pointer),"allowed")
 
 
-def stream_record(sequence,event_id="stable-id"):
+def stream_record(sequence,event_id="a" * 64):
     serializer=TypeSerializer()
-    item={"entityType":"OUTBOX","eventType":"ReferralAccepted","detail":{"schemaVersion":1,"eventId":event_id}}
+    from careflow.domain import digest, decide, make_outbox
+    pointer = {"bucket": "allowed", "key": "incoming/first.json", "versionId": "v1"}
+    item = make_outbox(digest(pointer), decide(first(), None), first(), pointer)
+    item["detail"]["eventId"] = event_id
     return {"eventName":"INSERT","dynamodb":{"SequenceNumber":str(sequence),"NewImage":{k:serializer.serialize(v) for k,v in item.items()}}}
 
 
@@ -102,7 +105,7 @@ def test_relay_replay_keeps_business_event_id():
     relay_batch({"Records":[record]},client,"domain")
     relay_batch({"Records":[record]},client,"domain")
     assert len(client.calls)==2
-    assert [json.loads(c["Entries"][0]["Detail"])["eventId"] for c in client.calls]==["stable-id","stable-id"]
+    assert [json.loads(c["Entries"][0]["Detail"])["eventId"] for c in client.calls]==["a" * 64,"a" * 64]
 
 
 def test_dynamo_transaction_has_atomic_receipt_state_outbox_and_version_guard():

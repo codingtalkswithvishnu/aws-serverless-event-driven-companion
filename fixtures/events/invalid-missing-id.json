@@ -1,0 +1,23 @@
+{
+  "version": "0",
+  "id": "synthetic-envelope-1",
+  "source": "careflow.intake",
+  "account": "111122223333",
+  "region": "us-east-1",
+  "time": "2026-01-05T10:00:00Z",
+  "detail-type": "ReferralAccepted",
+  "detail": {
+    "schemaVersion": 1,
+    "correlationId": "6ad7157c15086683498e326331cd8f06a5628bc29000d144bb384c4447b0c68d",
+    "outcome": "ACCEPTED",
+    "object": {
+      "bucket": "synthetic-intake",
+      "key": "incoming/01-first.json",
+      "versionId": "sample-version-1"
+    },
+    "tenantId": "T01",
+    "referralId": "R1001",
+    "revision": 1,
+    "service": "physiotherapy"
+  }
+}

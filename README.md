@@ -145,3 +145,6 @@ and caller-binding templates. Select one operation API variant per independent
 exercise. `tools/package.py` builds the x86_64 Linux runtime, including its schema
 and native dependency, even when invoked on macOS. Rebuild before cloud exercises;
 the native wheel is not runnable on macOS merely because its ZIP was built there.
+
+
+The classic EventBridge queue targets and delivery DLQ now use a scoped customer-managed KMS key. The key policy allows EventBridge data-key generation/decryption; the intake role has decrypt on that key. QueueKmsKeyArn is an output. The independent storage checkpoint has its own key; queue-only and other extensions retain their separate encryption choices. Keys are retained on deletion: preserve them until all encrypted source, audit and recovery messages are accounted for, then use approved cleanup. KMS costs and key-creation permissions are additional to queue access.

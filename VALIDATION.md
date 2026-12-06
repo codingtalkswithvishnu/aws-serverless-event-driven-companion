@@ -12,7 +12,7 @@ uses Node.js 22.23.5, CDK 2.278.0 and cfn-lint 1.61.0. Boto3 is 1.44.18. The dur
 runtime SDK is 3.1.0 and its separate testing SDK is 1.5.0. These are checked
 baselines rather than a claim that every package is the latest release.
 
-`uv run --frozen pytest -q` passes 111 behavioral checks. They cover the six-arrival
+`uv run --frozen pytest -q` passes 115 behavioral checks. They cover the six-arrival
 story, exact redelivery, same-revision conflicts, tenant-scoped keys, atomic rollback
 when outbox insertion fails, strict JSON and revision validation, exact S3-version
 reads, partial-batch failures, pointer authorization, per-entry publication failure,
@@ -84,3 +84,6 @@ IAM mutations, message publication or AWS deployment. Local operation/consumer
 runs use real SQLite transactions with controlled service boundaries. Alarm
 notification, deployed throughput, real signed gateway calls and operational
 reconciliation still require the separately documented cloud evidence.
+
+
+The classic EventBridge queue targets and delivery DLQ now use a scoped customer-managed KMS key. The key policy allows EventBridge data-key generation/decryption; the intake role has decrypt on that key. QueueKmsKeyArn is an output. The independent storage checkpoint has its own key; queue-only and other extensions retain their separate encryption choices. Keys are retained on deletion: preserve them until all encrypted source, audit and recovery messages are accounted for, then use approved cleanup. KMS costs and key-creation permissions are additional to queue access.

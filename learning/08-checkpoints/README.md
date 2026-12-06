@@ -119,3 +119,10 @@ checkpoint retains its versioned bucket: preserve wanted evidence, then explicit
 remove synthetic versions and delete markers before removing the retained bucket.
 Remove unneeded code artifacts under their retention policy. The queue checkpoint
 does not retain a bucket. Alarms have no notification action until configured.
+
+
+## Queue key access and cleanup
+
+The baseline and storage checkpoint use their own customer-managed key for classic EventBridge queue targets and the delivery DLQ; read QueueKmsKeyArn from the applicable stack outputs. Their function role includes decrypt access, while EventBridge has the documented producer key grant. The approved CloudFormation role also needs key creation/policy-management authority. An operator receiving from an affected queue needs kms:Decrypt on that key; re-enqueue requires the supported kms:GenerateDataKey and kms:Decrypt permissions as well as sqs:SendMessage. Keep these operator grants separate from the runtime role.
+
+The key is retained on stack deletion and incurs its own costs. Keep it available until all encrypted messages, including relevant processing-DLQ evidence, are dealt with. Review remaining resources and encrypted evidence before approved key deletion. No live deployment or KMS integration is established by the local tests.

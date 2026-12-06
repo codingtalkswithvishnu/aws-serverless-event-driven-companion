@@ -29,7 +29,6 @@
     "Queue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
-        "SqsManagedSseEnabled": true,
         "VisibilityTimeout": 180,
         "MessageRetentionPeriod": 345600,
         "RedrivePolicy": {
@@ -40,6 +39,12 @@
             ]
           },
           "maxReceiveCount": 3
+        },
+        "KmsMasterKeyId": {
+          "Fn::GetAtt": [
+            "QueueKey",
+            "Arn"
+          ]
         }
       }
     },
@@ -96,6 +101,16 @@
                   "Action": "s3:GetObjectVersion",
                   "Resource": {
                     "Fn::Sub": "${Bucket.Arn}/incoming/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "kms:Decrypt",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "QueueKey",
+                      "Arn"
+                    ]
                   }
                 }
               ]
@@ -277,8 +292,13 @@
     "DeliveryFailureQueue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
-        "SqsManagedSseEnabled": true,
-        "MessageRetentionPeriod": 1209600
+        "MessageRetentionPeriod": 1209600,
+        "KmsMasterKeyId": {
+          "Fn::GetAtt": [
+            "QueueKey",
+            "Arn"
+          ]
+        }
       }
     },
     "DeliveryPolicy": {
@@ -378,6 +398,41 @@
           ]
         }
       }
+    },
+    "QueueKey": {
+      "Type": "AWS::KMS::Key",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "EnableKeyRotation": true,
+        "Description": "Storage checkpoint EventBridge queue delivery key",
+        "KeyPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": "kms:*",
+              "Resource": "*"
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": [
+                "kms:GenerateDataKey",
+                "kms:Decrypt"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
     }
   },
   "Outputs": {
@@ -409,6 +464,14 @@
     "DeliveryFailureQueueUrl": {
       "Value": {
         "Ref": "DeliveryFailureQueue"
+      }
+    },
+    "QueueKmsKeyArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "QueueKey",
+          "Arn"
+        ]
       }
     }
   }

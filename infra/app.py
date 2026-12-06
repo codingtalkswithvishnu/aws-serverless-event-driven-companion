@@ -9,7 +9,7 @@ import aws_cdk as cdk
 from aws_cdk import aws_s3 as s3, aws_sqs as sqs, aws_sns as sns
 from aws_cdk import aws_dynamodb as ddb, aws_lambda as lam
 from aws_cdk import aws_events as events, aws_iam as iam, aws_logs as logs
-from aws_cdk import aws_cloudwatch as cw
+from aws_cdk import aws_cloudwatch as cw, aws_kms as kms
 
 
 class CareFlowStack(cdk.Stack):
@@ -39,18 +39,25 @@ class CareFlowStack(cdk.Stack):
         table.apply_removal_policy(cdk.RemovalPolicy.RETAIN)
         bus = events.CfnEventBus(self, "DomainBus", name=cdk.Fn.sub("${AWS::StackName}-domain"))
 
-        def queue(name, visibility=180, redrive=None, retention=1209600):
+        queue_key = kms.CfnKey(self, "EventQueueKey", enable_key_rotation=True,
+            description="Key for classic EventBridge queue targets and delivery failures",
+            key_policy={"Version":"2012-10-17", "Statement":[
+                {"Sid":"EnableAccountIAM", "Effect":"Allow", "Principal":{"AWS":cdk.Fn.sub("arn:${AWS::Partition}:iam::${AWS::AccountId}:root")}, "Action":"kms:*", "Resource":"*"},
+                {"Sid":"AllowEventBridgeDelivery", "Effect":"Allow", "Principal":{"Service":"events.amazonaws.com"}, "Action":["kms:GenerateDataKey","kms:Decrypt"], "Resource":"*"}]})
+        queue_key.apply_removal_policy(cdk.RemovalPolicy.RETAIN)
+
+        def queue(name, visibility=180, redrive=None, retention=1209600, event_target=False):
             return sqs.CfnQueue(self, name, visibility_timeout=visibility,
                 message_retention_period=retention, receive_message_wait_time_seconds=20,
-                sqs_managed_sse_enabled=True, redrive_policy=redrive)
+                redrive_policy=redrive, **({"kms_master_key_id":queue_key.attr_arn} if event_target else {"sqs_managed_sse_enabled":True}))
 
         intake_dlq = queue("IntakeDLQ")
-        delivery_dlq = queue("DeliveryDLQ")
+        delivery_dlq = queue("DeliveryDLQ", event_target=True)
         relay_dlq = queue("RelayFailureQueue")
         subscription_dlq = queue("SubscriptionDLQ")
-        intake_q = queue("IntakeQueue", retention=345600, redrive={"deadLetterTargetArn":intake_dlq.attr_arn,"maxReceiveCount":5})
+        intake_q = queue("IntakeQueue", event_target=True, retention=345600, redrive={"deadLetterTargetArn":intake_dlq.attr_arn,"maxReceiveCount":5})
         notify_q = queue("NotificationQueue")
-        audit_q = queue("AuditQueue")
+        audit_q = queue("AuditQueue", event_target=True)
         topic = sns.CfnTopic(self, "ReferralTopic")
         subscription = sns.CfnSubscription(self, "NotificationSubscription", protocol="sqs", endpoint=notify_q.attr_arn,
             topic_arn=topic.ref, raw_message_delivery=True,
@@ -75,6 +82,7 @@ class CareFlowStack(cdk.Stack):
             allow(["logs:CreateLogStream","logs:PutLogEvents"],intake_log.attr_arn),
             allow(["s3:GetObjectVersion"],cdk.Fn.join("",[bucket.attr_arn,"/incoming/*"])),
             allow(["dynamodb:GetItem","dynamodb:PutItem"],table.attr_arn),
+            allow(["kms:Decrypt"],queue_key.attr_arn),
             allow(["sqs:ReceiveMessage","sqs:DeleteMessage","sqs:GetQueueAttributes"],intake_q.attr_arn)])
         relay_role = role("RelayRole",[
             allow(["logs:CreateLogStream","logs:PutLogEvents"],relay_log.attr_arn),
@@ -147,7 +155,7 @@ class CareFlowStack(cdk.Stack):
         logs.CfnQueryDefinition(self,"OutcomeQuery",name=cdk.Fn.sub("${AWS::StackName}/outcomes"),
             log_group_names=[intake_log.ref,relay_log.ref],query_string=
             "fields @timestamp, stage, correlationId, eventId, outcome, messageId, requestId\n| filter ispresent(stage)\n| sort @timestamp asc\n| limit 200")
-        for name, value in {"ReferralTopicArn":topic.ref,"BucketName":bucket.ref,"TableName":table.ref,"BusName":bus.ref,"IntakeQueueUrl":intake_q.ref,
+        for name, value in {"QueueKmsKeyArn":queue_key.attr_arn,"ReferralTopicArn":topic.ref,"BucketName":bucket.ref,"TableName":table.ref,"BusName":bus.ref,"IntakeQueueUrl":intake_q.ref,
                             "IntakeDLQUrl":intake_dlq.ref,"DeliveryDLQUrl":delivery_dlq.ref,"RelayFailureQueueUrl":relay_dlq.ref,"SubscriptionDLQUrl":subscription_dlq.ref,
                             "NotificationQueueUrl":notify_q.ref,"AuditQueueUrl":audit_q.ref}.items():
             cdk.CfnOutput(self,name,value=value)

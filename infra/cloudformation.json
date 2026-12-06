@@ -128,6 +128,43 @@
         }
       }
     },
+    "EventQueueKey": {
+      "Type": "AWS::KMS::Key",
+      "Properties": {
+        "Description": "Key for classic EventBridge queue targets and delivery failures",
+        "EnableKeyRotation": true,
+        "KeyPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "EnableAccountIAM",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": "kms:*",
+              "Resource": "*"
+            },
+            {
+              "Sid": "AllowEventBridgeDelivery",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": [
+                "kms:GenerateDataKey",
+                "kms:Decrypt"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
     "IntakeDLQ": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
@@ -140,9 +177,14 @@
     "DeliveryDLQ": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
+        "KmsMasterKeyId": {
+          "Fn::GetAtt": [
+            "EventQueueKey",
+            "Arn"
+          ]
+        },
         "MessageRetentionPeriod": 1209600,
         "ReceiveMessageWaitTimeSeconds": 20,
-        "SqsManagedSseEnabled": true,
         "VisibilityTimeout": 180
       }
     },
@@ -167,6 +209,12 @@
     "IntakeQueue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
+        "KmsMasterKeyId": {
+          "Fn::GetAtt": [
+            "EventQueueKey",
+            "Arn"
+          ]
+        },
         "MessageRetentionPeriod": 345600,
         "ReceiveMessageWaitTimeSeconds": 20,
         "RedrivePolicy": {
@@ -178,7 +226,6 @@
           },
           "maxReceiveCount": 5
         },
-        "SqsManagedSseEnabled": true,
         "VisibilityTimeout": 180
       }
     },
@@ -194,9 +241,14 @@
     "AuditQueue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
+        "KmsMasterKeyId": {
+          "Fn::GetAtt": [
+            "EventQueueKey",
+            "Arn"
+          ]
+        },
         "MessageRetentionPeriod": 1209600,
         "ReceiveMessageWaitTimeSeconds": 20,
-        "SqsManagedSseEnabled": true,
         "VisibilityTimeout": 180
       }
     },
@@ -339,6 +391,18 @@
                   "Resource": {
                     "Fn::GetAtt": [
                       "StateTable",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "kms:Decrypt"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EventQueueKey",
                       "Arn"
                     ]
                   }
@@ -1126,6 +1190,14 @@
     }
   },
   "Outputs": {
+    "QueueKmsKeyArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "EventQueueKey",
+          "Arn"
+        ]
+      }
+    },
     "ReferralTopicArn": {
       "Value": {
         "Ref": "ReferralTopic"

@@ -37,6 +37,16 @@ def template(mode):
         resources["DeliveryPolicy"] = {"Type": "AWS::SQS::QueuePolicy", "Properties": {"Queues": [ref("Queue"), ref("DeliveryFailureQueue")], "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "events.amazonaws.com"}, "Action": "sqs:SendMessage", "Resource": att(name), "Condition": {"ArnEquals": {"aws:SourceArn": att("ArrivalRule")}}} for name in ["Queue", "DeliveryFailureQueue"]]}}}
         resources["BucketPolicy"] = {"Type": "AWS::S3::BucketPolicy", "Properties": {"Bucket": ref("Bucket"), "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Principal": "*", "Action": "s3:*", "Resource": [att("Bucket"), {"Fn::Sub": "${Bucket.Arn}/*"}], "Condition": {"Bool": {"aws:SecureTransport": "false"}}}]}}}
         outputs.update(BucketName={"Value": ref("Bucket")}, DeliveryFailureQueueUrl={"Value": ref("DeliveryFailureQueue")})
+    if mode == "storage":
+        resources["QueueKey"] = {"Type":"AWS::KMS::Key", "DeletionPolicy":"Retain", "UpdateReplacePolicy":"Retain", "Properties": {
+            "EnableKeyRotation":True, "Description":"Storage checkpoint EventBridge queue delivery key", "KeyPolicy":{"Version":"2012-10-17", "Statement":[
+                {"Effect":"Allow", "Principal":{"AWS":{"Fn::Sub":"arn:${AWS::Partition}:iam::${AWS::AccountId}:root"}}, "Action":"kms:*", "Resource":"*"},
+                {"Effect":"Allow", "Principal":{"Service":"events.amazonaws.com"}, "Action":["kms:GenerateDataKey","kms:Decrypt"], "Resource":"*"}]}}}
+        for queue_name in ["Queue", "DeliveryFailureQueue"]:
+            resources[queue_name]["Properties"].pop("SqsManagedSseEnabled")
+            resources[queue_name]["Properties"]["KmsMasterKeyId"] = att("QueueKey")
+        resources["Role"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"].append({"Effect":"Allow", "Action":"kms:Decrypt", "Resource":att("QueueKey")})
+        outputs["QueueKmsKeyArn"] = {"Value":att("QueueKey")}
     return {"AWSTemplateFormatVersion": "2010-09-09", "Description": "Independent synthetic " + mode + " checkpoint; no accepted-state persistence", "Parameters": {"CodeBucket": {"Type": "String"}, "CodeKey": {"Type": "String"}}, "Resources": resources, "Outputs": outputs}
 
 
